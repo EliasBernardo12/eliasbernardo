@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sistema de Controlo de Crianças Perdidas em Angola" />
+  <title>NSPD- Sistema Nacional de Pessoas Perdidas</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Leaflet.js para mapa -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+  <!-- 🌍 Fundo com bandeira de Angola -->
+  <div class="background-flag"></div>
+
+  <!-- LOGIN / CADASTRO -->
+  <div id="tela-login" class="login-admin">
+    <div class="login-box animar-card" style="background: rgba(0,0,0,0.6);">
+      <img src="logo.png" alt="Logo" class="login-logo">
+      <h2>🔐 Acesso do Sistema</h2>
+
+      <!-- FORMULÁRIO DE LOGIN -->
+      <div id="form-login">
+        <input type="text" id="loginNome" placeholder="Nome de utilizador" required>
+        <input type="password" id="loginSenha" placeholder="Código de acesso" required>
+        <button id="btnLogin">Entrar</button>
+        <p class="info">
+          Código de acesso padrão: <strong>Angola2025</strong><br>
+          <span id="abrirCadastro">Criar Conta</span>
+        </p>
+      </div>
+
+      <!-- FORMULÁRIO DE CADASTRO -->
+      <div id="form-cadastro" style="display:none;">
+        <input type="text" id="cadNome" placeholder="Nome de utilizador" required>
+        <input type="password" id="cadSenha" placeholder="Código de acesso" required>
+        <select id="cadTipo">
+          <option value="admin">Administrador</option>
+          <option value="user">Usuário Normal</option>
+        </select>
+        <button id="btnCadastrar">Cadastrar</button>
+        <p class="info">
+          Já tens conta? <span id="voltarLogin">Entrar</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINER PRINCIPAL -->
+  <div class="container">
+    <!-- 🔰 Cabeçalho -->
+    <header class="header">
+      <div class="logo">
+        <img src="logo.png" alt="Logo do Sistema" />
+        <h1>NSPD- Sistema Nacional de Pessoas Perdidas</h1>
+      </div>
+      <button class="btn-logout" onclick="location.reload()">Logout</button>
+    </header>
+
+    <!-- 🧭 Menu lateral -->
+    <aside class="menu-lateral">
+      <ul>
+        <li><button data-filter="todos">Todos</button></li>
+        <li><button data-filter="desaparecida">Desaparecidas</button></li>
+        <li><button data-filter="abandono">Abandonadas</button></li>
+        <li><button data-filter="encontrada">Encontradas</button></li>
+        <li><button data-filter="roubada">Roubadas</button></li>
+        <li><button data-filter="morta">Mortas</button></li>
+      </ul>
+    </aside>
+
+    <!-- 📋 Conteúdo principal -->
+    <main>
+      <!-- 🧾 Formulário -->
+      <section id="formulario" class="card">
+        <h2>Registrar Criança</h2>
+        <form id="reportForm" autocomplete="off">
+          <div class="form-group">
+            <input type="text" id="nome" placeholder="Nome da criança" required />
+            <input type="number" id="idade" placeholder="Idade" required min="0" />
+          </div>
+          <div class="form-group">
+            <select id="status" required>
+              <option value="">Selecione o estado</option>
+              <option value="desaparecida">Desaparecida</option>
+              <option value="abandono">Abandonada</option>
+              <option value="encontrada">Encontrada</option>
+              <option value="roubada">Roubada</option>
+              <option value="morta">Morta</option>
+            </select>
+            <input type="text" id="local" placeholder="Última localização vista" required />
+            <select id="provincia" required>
+              <option value="">Selecione a Província</option>
+              <option value="Bengo">Bengo</option>
+              <option value="Benguela">Benguela</option>
+              <option value="Bié">Bié</option>
+              <option value="Cabinda">Cabinda</option>
+              <option value="Cuando Cubango">Cuando Cubango</option>
+              <option value="Cuanza Norte">Cuanza Norte</option>
+              <option value="Cuanza Sul">Cuanza Sul</option>
+              <option value="Cunene">Cunene</option>
+              <option value="Huambo">Huambo</option>
+              <option value="Huíla">Huíla</option>
+              <option value="Luanda">Luanda</option>
+              <option value="Lunda Norte">Lunda Norte</option>
+              <option value="Lunda Sul">Lunda Sul</option>
+              <option value="Malanje">Malanje</option>
+              <option value="Moxico">Moxico</option>
+              <option value="Namibe">Namibe</option>
+              <option value="Uíge">Uíge</option>
+              <option value="Zaire">Zaire</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <input type="text" id="telefone" placeholder="Número de contato" required />
+          </div>
+          <textarea id="descricao" placeholder="Descrição adicional (opcional)"></textarea>
+          <input type="file" id="foto" accept="image/*" />
+          <button type="submit" class="btn-registrar">Cadastrar</button>
+        </form>
+      </section>
+
+      <!-- 📊 Estatísticas -->
+      <section id="estatisticas" class="card">
+        <h2>Estatísticas Gerais</h2>
+        <div class="stats-counters">
+          <div><span id="count-desaparecida">0</span><p>Desaparecidas</p></div>
+          <div><span id="count-abandono">0</span><p>Abandonadas</p></div>
+          <div><span id="count-encontrada">0</span><p>Encontradas</p></div>
+          <div><span id="count-roubada">0</span><p>Roubadas</p></div>
+          <div><span id="count-morta">0</span><p>Mortas</p></div>
+        </div>
+
+        <canvas id="grafico-status" width="400" height="200"></canvas>
+
+        <!-- 🗺 Mapa -->
+        <div id="map" style="height:400px; width:100%; margin-top:20px; border-radius:10px; overflow:hidden;"></div>
+        <div id="alerta-ia" class="notificacoes-container" style="margin-top:15px;"></div>
+      </section>
+
+      <!-- 🧒 Lista -->
+      <section id="lista-criancas" class="card">
+        <h2>Crianças Registradas</h2>
+        <div id="relatosContainer" class="lista-grid"></div>
+      </section>
+    </main>
+
+    <!-- ⚓ Rodapé -->
+    <footer>
+      <p>Desenvolvido por <strong>Elias Francisco Bernardo</strong> © 2025 - Todos os direitos reservados</p>
+    </footer>
+  </div>
+
+  <!-- 🚀 JS -->
+  <script src="script.js"></script>
+</body>
+</html>
